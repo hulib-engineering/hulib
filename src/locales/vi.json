@@ -1396,6 +1396,8 @@
     "reason_for_warning": "Lý do cảnh cáo",
     "draft_tooltip": "Nếu chưa thể hoàn thành câu chuyện ngay, bạn có thể lưu bản nháp và quay lại hoàn thành sau",
     "story_create_success": "Tạo câu chuyện thành công",
+    "cover_upload_failed": "Không thể tải ảnh bìa lên. Vui lòng kiểm tra kết nối và thử lại.",
+    "story_submit_failed": "Không thể gửi câu chuyện. Vui lòng thử lại.",
     "draft_create_success": "Bản nháp đã được lưu thành công",
     "draft_create_success_title": "Lưu bản nháp thành công",
     "save_draft": "Lưu bản nháp"
