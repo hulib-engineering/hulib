@@ -1398,6 +1398,8 @@
     "reason_for_warning": "Reason for warning",
     "draft_tooltip": "You can save your story as a draft and return later, if it's not possible to complete it yet",
     "story_create_success": "Story created successfully",
+    "cover_upload_failed": "Could not upload the cover. Please check your connection and try again.",
+    "story_submit_failed": "Could not submit your story. Please try again.",
     "draft_create_success": "Draft saved successfully",
     "draft_create_success_title": "Draft Saved Successfully",
     "save_draft": "Save draft"

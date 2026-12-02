@@ -1,16 +1,16 @@
-/** Keep HuLib meeting links on the domain where the user is signed in. */
-export function meetingLink(url: string): string {
+/** Open HuLib reading rooms on the site where the user is already signed in. */
+export function meetingLink(value: string): string {
   try {
-    const parsed = new URL(url, 'https://local.invalid');
-    const path = parsed.pathname.replace(/^\/(?:en|vi)(?=\/)/, '');
-    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:')
-      && path === '/reading'
-      && parsed.searchParams.has('channel')
-      && parsed.searchParams.has('token')) {
-      return `${path}${parsed.search}${parsed.hash}`;
+    const url = new URL(value, 'https://local.invalid');
+    const pathname = url.pathname.replace(/^\/(?:en|vi)(?=\/)/, '');
+    if ((url.protocol === 'https:' || url.protocol === 'http:')
+      && pathname === '/reading'
+      && /^session-\d+$/.test(url.searchParams.get('channel') ?? '')
+      && url.searchParams.has('token')) {
+      return `${pathname}${url.search}${url.hash}`;
     }
   } catch {
-    // Preserve non-meeting links for existing callers.
+    // Leave other links unchanged.
   }
-  return url;
+  return value;
 }
