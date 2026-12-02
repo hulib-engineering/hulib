@@ -7,7 +7,7 @@ import {
 } from '@phosphor-icons/react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ColorPicker } from './ColorPicker';
 import { FontSelect } from './FontSelect';
@@ -49,8 +49,6 @@ export const CustomCoverModal = ({
 
   const [customization, setCustomization] = useState<CoverCustomization>(initialCustomization);
   const [selectedIllustrationId, setSelectedIllustrationId] = useState<string | null>(null);
-  const [rightPanelHeight, setRightPanelHeight] = useState<number | null>(null);
-  const rightPanelRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState(false);
@@ -83,25 +81,6 @@ export const CustomCoverModal = ({
       );
     }
   }, [open, initialCustomization]);
-
-  useLayoutEffect(() => {
-    if (!isExpanded) {
-      setRightPanelHeight(null);
-      return;
-    }
-
-    const node = rightPanelRef.current;
-    if (!node) {
-      return;
-    }
-
-    const syncHeight = () => setRightPanelHeight(node.offsetHeight);
-    syncHeight();
-
-    const observer = new ResizeObserver(syncHeight);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isExpanded, customization, title, authorName]);
 
   const handleCancel = () => {
     setCropSrc(null);
@@ -149,16 +128,16 @@ export const CustomCoverModal = ({
   return (
     <Modal open={open} onClose={onClose}>
       <Modal.Backdrop />
-      <Modal.Panel className="w-auto overflow-hidden rounded-[20px] shadow-xl">
-        <div className={mergeClassnames('flex max-h-[90vh] flex-col overflow-y-auto', cropSrc ? 'bg-[#242526]' : 'gap-8 bg-white p-8')}>
+      <Modal.Panel className="w-full max-w-[760px] overflow-hidden rounded-[20px] shadow-xl lg:w-auto">
+        <div className={mergeClassnames('flex max-h-[90dvh] flex-col overflow-y-auto', cropSrc ? 'bg-[#242526]' : 'gap-4 bg-white p-4 lg:gap-8 lg:p-8')}>
           {cropSrc ? (
             <CoverImageCropper src={cropSrc} onCancel={() => setCropSrc(null)} onSave={savePersonalImage} />
           ) : (
             <>
               <div
                 className={mergeClassnames(
-                  'flex min-h-0 flex-1 gap-6',
-                  isExpanded ? 'lg:flex-row lg:items-start' : 'flex-col',
+                  'flex min-w-0 flex-col gap-4 lg:gap-6',
+                  isExpanded && 'lg:flex-row lg:items-start',
                 )}
               >
                 <div
@@ -169,14 +148,8 @@ export const CustomCoverModal = ({
                 >
                   <div
                     className={mergeClassnames(
-                      'flex flex-col overflow-hidden rounded-2xl bg-neutral-variant-98 p-5',
-                      !isExpanded && 'max-h-[456px]',
+                      'flex max-h-[240px] flex-col overflow-hidden rounded-2xl bg-neutral-variant-98 p-3 lg:max-h-[456px] lg:p-5',
                     )}
-                    style={
-                      isExpanded && rightPanelHeight != null
-                        ? { maxHeight: rightPanelHeight }
-                        : undefined
-                    }
                   >
                     <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-3">
                       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
@@ -187,17 +160,14 @@ export const CustomCoverModal = ({
                       </button>
                       {uploadError && <p role="alert" className="mb-2 text-sm text-red-600">{t('cover_crop_error')}</p>}
                       <p className="mb-3 text-sm">{t('cover_library')}</p>
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-3 gap-2 lg:gap-3">
                         {COVER_ILLUSTRATIONS.map(item => (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => handleSelectIllustration(item.id, item.src)}
                             className={mergeClassnames(
-                              'flex items-center justify-center overflow-hidden rounded-lg border transition',
-                              !isExpanded
-                                ? 'size-[132px]'
-                                : 'size-[100px]',
+                              'aspect-square w-full min-w-0 overflow-hidden rounded-lg border transition',
                               selectedIllustrationId === item.id
                                 ? 'border-primary-50'
                                 : 'border-neutral-80',
@@ -220,8 +190,7 @@ export const CustomCoverModal = ({
 
                 {isExpanded && (
                   <div
-                    ref={rightPanelRef}
-                    className="flex w-auto shrink-0 flex-col items-center gap-5 self-start rounded-2xl bg-neutral-variant-98 p-5"
+                    className="flex w-full min-w-0 shrink-0 flex-col items-center gap-4 rounded-2xl bg-neutral-variant-98 p-3 lg:w-auto lg:gap-5 lg:p-5"
                   >
                     <div className="flex w-full items-center gap-4">
                       <FontSelect
@@ -286,8 +255,8 @@ export const CustomCoverModal = ({
 
               <div
                 className={mergeClassnames(
-                  'flex justify-between gap-8',
-                  isExpanded && 'w-2/3 justify-center self-center',
+                  'flex w-full shrink-0 justify-between gap-3 lg:gap-8',
+                  isExpanded && 'lg:w-2/3 lg:justify-center lg:self-center',
                 )}
               >
                 <Button variant="outline" size="lg" fullWidth onClick={handleCancel}>

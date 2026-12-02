@@ -153,6 +153,7 @@ export default function StoryForm(props: IStoryFormProps) {
   );
   const [isCustomCoverModalOpen, setIsCustomCoverModalOpen] = useState(false);
   const [currentCoverIndex, setCurrentCoverIndex] = useState(0);
+  const [submissionError, setSubmissionError] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<TFilter[]>(storyRelatedTopics);
   const isFormValid = Boolean(
     title.trim() && abstract.trim() && selectedTopics.length > 0,
@@ -196,29 +197,25 @@ export default function StoryForm(props: IStoryFormProps) {
     return getDefaultCustomization(cover);
   }, [coverCustomization, selectedCoverSample]);
 
-  const rasterizeAndUploadCover = async (): Promise<string | undefined> => {
+  const rasterizeAndUploadCover = async (): Promise<string> => {
     try {
       const blob = await rasterizeCoverElement(COVER_EXPORT_ELEMENT_ID);
       const extension = blob.type.split('/')[1] || 'png';
       const fileName = `${title.trim() || 'story-cover'}-${Date.now()}.${extension}`;
-      return uploadCoverBlob(blob, fileName, uploadCover);
+      return await uploadCoverBlob(blob, fileName, uploadCover);
     } catch (err) {
       console.error('Cover upload failed', err);
-      pushError(t('error_contact_admin'));
-      return undefined;
+      throw new Error('cover_upload_failed');
     }
   };
 
   const onSubmit = async (formValues: z.infer<typeof StoriesValidation>) => {
+    setSubmissionError('');
     try {
       const selectedTopicIds = formValues.topics.map(topic => Number(topic.id));
 
       if (props.type !== 'edit') {
         const uploadedCoverId = await rasterizeAndUploadCover();
-        if (!uploadedCoverId || uploadedCoverId === '') {
-          return;
-        }
-
         const result = await createStory({
           ...formValues,
           humanBook: { id: userInfo?.id },
@@ -238,10 +235,6 @@ export default function StoryForm(props: IStoryFormProps) {
         props.onSucceed();
       } else {
         const uploadedCoverId = await rasterizeAndUploadCover();
-        if (!uploadedCoverId || uploadedCoverId === '') {
-          return;
-        }
-
         const nextPublishStatus = props.story.publishStatus === StoryPublishStatus.PUBLISHED
           ? StoryPublishStatus.PUBLISHED
           : StoryPublishStatus.PENDING;
@@ -257,8 +250,12 @@ export default function StoryForm(props: IStoryFormProps) {
         pushSuccess(t('edit_book_success'));
         props.onSucceed();
       }
-    } catch (error: any) {
-      pushError(t(error?.message || 'error_contact_admin'));
+    } catch (error: unknown) {
+      const message = error instanceof Error && error.message === 'cover_upload_failed'
+        ? t('cover_upload_failed')
+        : t('story_submit_failed');
+      setSubmissionError(message);
+      pushError(message);
     }
   };
 
@@ -438,6 +435,7 @@ export default function StoryForm(props: IStoryFormProps) {
                 </div>
               </div>
             </div>
+            {submissionError && <p role="alert" className="text-sm text-red-50">{submissionError}</p>}
             <SubmitAndDraftButton
               isSubmitting={isSubmitting}
               isFormValid={isFormValid}
