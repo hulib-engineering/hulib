@@ -32,7 +32,7 @@ export const ColorPicker = ({
 
   return (
     <div
-      className="flex h-11 w-full items-center justify-center gap-6 rounded-full bg-white px-4 py-2"
+      className="flex h-11 w-full min-w-0 items-center gap-2 overflow-x-auto rounded-full bg-white p-2 lg:justify-center lg:gap-6 lg:px-4"
       aria-label={ariaLabel}
     >
       <input
@@ -44,7 +44,7 @@ export const ColorPicker = ({
       <div className="flex size-11 shrink-0 items-center justify-center p-3">
         <Icon size={20} weight="bold" className="text-neutral-20" />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           aria-label="Custom color"

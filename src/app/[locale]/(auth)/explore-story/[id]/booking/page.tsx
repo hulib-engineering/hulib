@@ -59,14 +59,14 @@ export default function Index() {
 
   const handleSelectTime = (date: Date) => {
     setSelectedTime(date);
-    setDisplayedTime(toZonedTime(date, CURRENT_TZ));
+    setDisplayedTime(toZonedTime(date, currentTz));
     setCurrentStep('confirm');
   };
 
   const handlePlaceRequest = async () => {
     try {
-      const endedAt = fromZonedTime(new Date(selectedTime.getTime() + 30 * 60 * 1000), CURRENT_TZ);
-      const endTime = format(displayedTime.getTime() + 30 * 60 * 1000, 'HH:mm');
+      const endedAt = new Date(selectedTime.getTime() + 30 * 60 * 1000);
+      const endTime = format(toZonedTime(endedAt, currentTz), 'HH:mm');
       await placeRequest({
         humanBookId: Number(humanBookId),
         readerId: userInfo?.id,
