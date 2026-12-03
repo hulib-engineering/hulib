@@ -1603,5 +1603,33 @@
     "description": "Chọn vài khung giờ phù hợp để bạn có thể trò chuyện trực tiếp với mọi người",
     "i_am_busy": "{day} tớ bận",
     "update_later": "Cập nhật sau"
+  },
+  "GuideTour": {
+    "skip": "Bỏ qua",
+    "continue": "Tiếp tục",
+    "start": "Bắt đầu trải nghiệm",
+    "progress": "Bước {current}/{total}",
+    "steps": {
+      "welcome": {
+        "title": "Chào mừng bạn đến với ngôi nhà của Hulib",
+        "description": "Dành khoảng 5 phút để xem ngôi nhà chúng mình có gì nhé"
+      },
+      "stories": {
+        "title": "Những cuốn sách được kể lại từ trải nghiệm thật",
+        "description": "Hulib tụi mình là 1 nền tảng mà các bạn trẻ sẽ chia sẽ những câu chuyện các bạn trải qua, muốn bày tỏ dưới dạng những quyển sách"
+      },
+      "write_story": {
+        "title": "Viết câu chuyện của chính bạn",
+        "description": "Bạn có thể viết những câu chuyện bạn đã trải qua 1 cách chân thật nhất. Ở Hulib, tụi mình xây dựng 1 môi trường mà không ai bị đánh giá, chê bai"
+      },
+      "meet_online": {
+        "title": "Gặp gỡ trực tuyến với mọi người",
+        "description": "Sau khi đọc sách, nếu cảm thấy đồng cảm và muốn học hỏi/chia sẻ thêm về tác giả, bạn có thể yêu cầu về 1 buổi trò chuyện trực tiếp ngay trên flatform Hullib"
+      },
+      "more_features": {
+        "title": "Và còn rất nhiều tính năng khác",
+        "description": "Gửi tin nhắn, thông báo, tìm kiếm theo từ khóa... Chúng mình hy vọng Hulib sẽ là nơi bạn sẽ thường xuyên ghé đến mỗi khi có điều gì trong lòng"
+      }
+    }
   }
 }
