@@ -1603,5 +1603,33 @@
     "description": "Pick some suitable time slots so people can chat with you directly.",
     "i_am_busy": "I'm busy on {day}",
     "update_later": "Update later"
+  },
+  "GuideTour": {
+    "skip": "Skip",
+    "continue": "Continue",
+    "start": "Start exploring",
+    "progress": "Step {current} of {total}",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Hulib's home",
+        "description": "Take about 5 minutes to see what our home has to offer"
+      },
+      "stories": {
+        "title": "Books told from real experiences",
+        "description": "Hulib is a platform where young people share the stories they have lived through, told as books"
+      },
+      "write_story": {
+        "title": "Write your own story",
+        "description": "Write the stories you have lived through as honestly as you can. At Hulib, we build a space where no one is judged or put down"
+      },
+      "meet_online": {
+        "title": "Meet people online",
+        "description": "After reading a book, if it speaks to you and you want to learn or share more with its author, you can request a live conversation right on Hulib"
+      },
+      "more_features": {
+        "title": "And many more features",
+        "description": "Messages, notifications, keyword search... We hope Hulib becomes the place you come back to whenever something is on your mind"
+      }
+    }
   }
 }

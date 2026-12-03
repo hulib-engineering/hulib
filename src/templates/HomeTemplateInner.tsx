@@ -13,6 +13,7 @@ import { mergeClassnames } from '@/components/core/private/utils';
 import MessengerWidget from '@/layouts/webapp/MultipleChatWidget';
 import { useAppDispatch } from '@/libs/hooks';
 import FirstBookCreatedModal from '@/features/stories/components/FirstBookCreatedModal';
+import { GuideTourGate } from '@/features/guide-tour';
 import PersonalCalendarModal from '@/features/stories/components/PersonalCalendarModal';
 import {
   useGetPersonalInfoQuery,
@@ -23,7 +24,7 @@ import Modal from '@/components/Modal';
 import { Role } from '@/types/common';
 
 export default function HomeTemplateInner({ children }: { children: ReactNode }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
 
@@ -115,6 +116,7 @@ export default function HomeTemplateInner({ children }: { children: ReactNode })
         </div>
         <FooterWebApp />
       </main>
+      {status === 'unauthenticated' && <GuideTourGate />}
     </div>
   );
 }
