@@ -112,7 +112,7 @@ export default function AdvancedSearch({
       search={qString}
       onChangeSearch={setQString}
       onChangeOpen={setOpen}
-      className={mergeClassnames(open && 'w-full lg:w-[320px]')}
+      className={mergeClassnames(fullWidth ? 'w-full min-w-0' : open && 'w-full lg:w-[320px]')}
       withOverlay={withOverlay}
       fullWidth={fullWidth}
     >
@@ -122,7 +122,7 @@ export default function AdvancedSearch({
         )}
       >
         <Search.Input.Input
-          className="w-[160px]"
+          className={fullWidth ? 'w-full min-w-0' : 'w-[160px]'}
           placeholder={t('search_by_keyword')}
           onKeyDown={e => e.key === 'Enter' && handleSearch(qString)}
         />

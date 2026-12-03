@@ -33,6 +33,7 @@ const Features = () => {
         {FeatureList.map(feature => (
           <FeatureCard
             key={feature.key}
+            className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:-translate-y-2"
             title={t(`${feature.key}.title`)}
             description={t(`${feature.key}.description`)}
             bgColor={feature.bgColor}

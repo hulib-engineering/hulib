@@ -9,6 +9,7 @@ type IFeatureCardProps = {
   thumbnailUrl?: string;
   title: string;
   description: string;
+  className?: string;
 };
 
 const FeatureCard = (props: IFeatureCardProps) => (
@@ -18,6 +19,7 @@ const FeatureCard = (props: IFeatureCardProps) => (
       'border-white p-8 text-slate-1000 backdrop-blur-[50px]',
       props.bgColor,
       props.shadowColor,
+      props.className,
     )}
   >
     {!props.thumbnailUrl

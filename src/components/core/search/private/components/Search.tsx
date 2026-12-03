@@ -174,7 +174,7 @@ const SearchRoot = ({
   // const openSearch = useCallback(() => onChangeOpen(true), []);
 
   return (
-    <div className="relative">
+    <div className={mergeClassnames('relative', fullWidth && 'w-full min-w-0')}>
       {isOpen && (
         <div
           role="button" // announce as interactive
