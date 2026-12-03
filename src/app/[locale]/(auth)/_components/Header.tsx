@@ -225,7 +225,7 @@ const Header = () => {
           {/* )} */}
         </div>
         {user && user?.id && (
-          <div className="flex w-full min-w-[300px] max-w-[420px] flex-1 justify-center lg:px-4">
+          <div className="flex min-w-0 max-w-[480px] flex-1 justify-center lg:px-4">
             <AdvancedSearch withOverlay={false} fullWidth />
           </div>
         )}

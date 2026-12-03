@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import { Pagination } from 'swiper/modules';
+import { Autoplay, Pagination } from 'swiper/modules';
+import type { Swiper as SwiperInstance } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 import Modal from '@/components/Modal';
@@ -96,6 +97,28 @@ const Testimonial = () => {
 
   const [isCardDetailOpen, setIsCardDetailOpen] = useState(false);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(true);
+  const swiperRef = useRef<SwiperInstance | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduceMotion(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const swiper = swiperRef.current;
+    if (!swiper || swiper.destroyed) {
+      return;
+    }
+    if (reduceMotion || isCardDetailOpen) {
+      swiper.autoplay.stop();
+    } else {
+      swiper.autoplay.start();
+    }
+  }, [reduceMotion, isCardDetailOpen]);
 
   const handleOpenCardDetailModal = (index: number) => {
     setCurrentCardIndex(index);
@@ -114,6 +137,11 @@ const Testimonial = () => {
       </div>
       <div className="my-6 w-screen px-6 sm:my-0 sm:px-0">
         <Swiper
+          key={reduceMotion ? 'reduced-motion' : 'autoplay'}
+          onSwiper={(swiper) => {
+            swiperRef.current = swiper;
+          }}
+          className="[&_.swiper-wrapper]:!ease-linear"
           spaceBetween={8}
           slidesPerView={1}
           breakpoints={{
@@ -132,8 +160,10 @@ const Testimonial = () => {
           }}
           loop
           centeredSlides
+          speed={9000}
+          autoplay={reduceMotion ? false : { delay: 0, disableOnInteraction: false, pauseOnMouseEnter: true }}
           // navigation
-          modules={[Pagination]}
+          modules={[Autoplay, Pagination]}
         >
           {TestimonialItems.map((each, index) => (
             <SwiperSlide key={each.name}>

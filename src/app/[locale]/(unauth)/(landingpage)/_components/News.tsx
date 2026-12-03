@@ -4,9 +4,10 @@ import { ArrowLeft, ArrowRight, CalendarCheck, MapPinLine } from '@phosphor-icon
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { Swiper as SwiperType } from 'swiper';
+import { Autoplay } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Link } from '@/libs/i18nNavigation';
 
@@ -46,6 +47,15 @@ export default function News() {
   const tCommon = useTranslations('Common');
 
   const swiperRef = useRef<SwiperType>();
+  const [reduceMotion, setReduceMotion] = useState(true);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduceMotion(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
 
   return (
     <section className="flex w-full flex-col items-center justify-center gap-3 py-3 text-[#002254] xl:gap-8 xl:py-[100px]">
@@ -54,6 +64,9 @@ export default function News() {
       </h1>
       <div className="relative size-full max-w-7xl overflow-visible px-4">
         <Swiper
+          key={reduceMotion ? 'reduced-motion' : 'autoplay'}
+          modules={[Autoplay]}
+          autoplay={reduceMotion ? false : { delay: 10000, disableOnInteraction: false, pauseOnMouseEnter: true }}
           spaceBetween={32}
           slidesPerView={1}
           breakpoints={{
