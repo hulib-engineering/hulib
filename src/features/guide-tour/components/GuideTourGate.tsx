@@ -20,7 +20,7 @@ const GuideTourGate = () => {
 
   const markSeen = () => {
     setOpen(false);
-    Cookies.set(GUIDE_TOUR_SEEN_COOKIE, '1', { expires: 365 * 5, sameSite: 'lax' });
+    Cookies.set(GUIDE_TOUR_SEEN_COOKIE, '1', { expires: 30, sameSite: 'lax' });
   };
 
   const handleComplete = () => {
