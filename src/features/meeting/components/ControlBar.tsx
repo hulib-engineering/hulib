@@ -64,7 +64,7 @@ export function ControlBar({
             className={mergeClassnames('!size-11', isReady ? 'opacity-100' : 'opacity-50')}
             onClick={onToggleCamera}
           >
-            {isCameraOn ? <VideoCameraSlash /> : <VideoCamera />}
+            {isCameraOn ? <VideoCamera /> : <VideoCameraSlash />}
           </IconButton>
 
           <IconButton
@@ -73,7 +73,7 @@ export function ControlBar({
             className={mergeClassnames('!size-11', isReady ? 'opacity-100' : 'opacity-50')}
             onClick={onToggleMic}
           >
-            {isMicOn ? <MicrophoneSlash /> : <Microphone />}
+            {isMicOn ? <Microphone /> : <MicrophoneSlash />}
           </IconButton>
 
           <IconButton
