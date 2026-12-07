@@ -56,4 +56,20 @@ export enum NotificationType {
   APPEAL_RESPONSE = 'appealResponse',
   OTHER = 'other',
   UPDATE_TIME_SLOT_REMINDER = 'updateTimeSlotReminder',
+  WEEKLY_STORY_DIGEST = 'weeklyStoryDigest',
+}
+
+/**
+ * Reads the weekly digest counts from `extraNote`, which the backend sends as a JSON string.
+ * Malformed JSON or a missing/non-numeric field counts as 0, so a bad payload still renders.
+ */
+export function parseWeeklyStoryDigestCounts(extraNote?: string | null) {
+  let raw: Record<string, unknown> | null = null;
+  try {
+    raw = JSON.parse(extraNote ?? '');
+  } catch {
+    // malformed extraNote: fall through to zeros
+  }
+  const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+  return { likes: count(raw?.likes), comments: count(raw?.comments), shares: count(raw?.shares) };
 }

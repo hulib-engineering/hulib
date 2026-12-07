@@ -8,6 +8,7 @@ import SessionDecisionNotificationCard from '@/components/notification/styles/Se
 import SessionOutcomeNotificationCard from '@/components/notification/styles/SessionOutcomeNotification';
 import SystemNotificationCard from '@/components/notification/styles/SystemNotification';
 import UpdateTimeSlotReminderNotificationCard from '@/components/notification/styles/UpdateTimeSlotReminderNotification';
+import WeeklyStoryDigestNotificationCard from '@/components/notification/styles/WeeklyStoryDigestNotification';
 
 type NotificationComponentProps = {
   notification: Notification;
@@ -42,6 +43,7 @@ export const notificationRegistry: Record<
   [NotificationType.APPEAL_RESPONSE]: DefaultNotificationCard,
   [NotificationType.OTHER]: SystemNotificationCard,
   [NotificationType.UPDATE_TIME_SLOT_REMINDER]: UpdateTimeSlotReminderNotificationCard,
+  [NotificationType.WEEKLY_STORY_DIGEST]: WeeklyStoryDigestNotificationCard,
 };
 
 /**

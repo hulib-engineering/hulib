@@ -27,20 +27,20 @@ type MeetingDecisionModalProps = {
   onClose: () => void;
 };
 
-const getTimeLeftLabel = (startedAt: Date | null, t: ReturnType<typeof useTranslations>) => {
+const getTimeLeft = (startedAt: Date | null) => {
   if (!startedAt) {
-    return '';
+    return null;
   }
   const diffMs = startedAt.getTime() - Date.now();
   // NaN must be rejected explicitly: `NaN <= 0` is false, so an unparsed date would
   // otherwise fall through and render as "NaNd NaNh left".
   if (Number.isNaN(diffMs) || diffMs <= 0) {
-    return '';
+    return null;
   }
   const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
-  return t('time_left', { days, hours });
+  return { days, hours };
 };
 
 export default function MeetingDecisionModal({
@@ -60,7 +60,9 @@ export default function MeetingDecisionModal({
 
   const { startedAt, startTime, endTime } = resolveSessionTimeRange(session);
   const dateLabel = formatMeetingDateLabel(startedAt, locale);
-  const timeLeftLabel = isAccept ? getTimeLeftLabel(startedAt, t) : '';
+  const timeLeft = isAccept ? getTimeLeft(startedAt) : null;
+  // `t` is called here, not in the helper, so i18n-check can resolve the `notifications` namespace.
+  const timeLeftLabel = timeLeft ? t('time_left', timeLeft) : '';
 
   const handleClose = () => {
     setReason('');
