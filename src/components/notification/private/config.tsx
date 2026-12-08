@@ -4,7 +4,7 @@ import React from 'react';
 
 import { format } from 'date-fns';
 import type { useTranslations } from 'next-intl';
-import { NotificationType } from './types';
+import { NotificationType, parseWeeklyStoryDigestCounts } from './types';
 
 import type { Notification } from '@/libs/services/modules/notifications/notificationType';
 import { toLocaleDateString } from '@/utils/dateUtils';
@@ -213,5 +213,12 @@ export const notificationConfig: NotificationConfig = {
       <>{t('update_time_slot_reminder_message')}</>
     ),
     route: () => '/my-schedule',
+  },
+  [NotificationType.WEEKLY_STORY_DIGEST]: {
+    getMessage: (t, m) => (
+      <>{t('weekly_story_digest', parseWeeklyStoryDigestCounts(m.extraNote))}</>
+    ),
+    // Called with the viewer's own id: the digest spans several stories, so it opens their story list.
+    route: userId => (userId ? `/users/${userId}?tab=stories` : ''),
   },
 };

@@ -70,7 +70,7 @@ export default function SessionDecisionNotificationCard({ notification, onClick 
         <div className="relative">
           <Avatar
             imageUrl={notification.sender.id === 1
-              ? '/assets/images/admin-ava.png'
+              ? '/assets/images/avatars/admin-ava.png'
               : notification.sender.photo?.path}
             name={notification.sender.fullName}
             size="xl"
