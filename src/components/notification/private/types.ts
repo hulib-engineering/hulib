@@ -66,9 +66,9 @@ export enum NotificationType {
 export function parseWeeklyStoryDigestCounts(extraNote?: string | null) {
   let raw: Record<string, unknown> | null = null;
   try {
-    raw = JSON.parse(extraNote ?? '');
+    raw = JSON.parse(extraNote ?? '{}');
   } catch {
-    // malformed extraNote: fall through to zeros
+    // Malformed JSON (or ''): fall back to zeros rather than throw into ItemBoundary and hide the card.
   }
   const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
   return { likes: count(raw?.likes), comments: count(raw?.comments), shares: count(raw?.shares) };
