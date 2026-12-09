@@ -4,7 +4,7 @@ import * as React from 'react';
 import { X } from '@phosphor-icons/react';
 
 import { Transition } from '@headlessui/react';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { StickerImage } from '@/components/messages/StickerImage';
 import { MessengerInput } from '@/components/messages/MessengerInput';
@@ -30,16 +30,16 @@ export default function ChatInCall({ isShow, participantId, participantAvatarUrl
   const userInfo = useAppSelector(state => state.auth.userInfo);
 
   const [messages, setMessages] = useState<(Omit<TransformedMessage, 'id'>)[]>([]);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isShow) {
       // Mark all received messages as read
-      setMessages(prev =>
-        prev.map(msg =>
-          msg.direction === 'received' ? { ...msg, isRead: true } : msg,
-        ),
-      );
+      setMessages(prev => prev.some(msg => msg.direction === 'received' && !msg.isRead)
+        ? prev.map(msg => msg.direction === 'received' ? { ...msg, isRead: true } : msg)
+        : prev);
       onUnreadCountChange(0);
+      messagesEndRef.current?.scrollIntoView({ block: 'end' });
     } else {
       // Count only unread received messages
       const count = messages.filter(
@@ -47,12 +47,15 @@ export default function ChatInCall({ isShow, participantId, participantAvatarUrl
       ).length;
       onUnreadCountChange(count);
     }
-  }, [messages.length, onUnreadCountChange]);
+  }, [isShow, messages, onUnreadCountChange]);
 
   const { emit } = useSocket({
     namespace: '',
     listeners: {
       'chat-in-call:receive': (payload: Omit<TransformedMessage, 'id'> & { content: string; timestamp: string }) => {
+        if (String(payload.from) !== String(participantId)) {
+          return;
+        }
         setMessages(prev => [...prev, {
           ...payload,
           msg: payload.content,
@@ -92,13 +95,12 @@ export default function ChatInCall({ isShow, participantId, participantAvatarUrl
       leaveFrom="opacity-100 translate-y-0 scale-100"
       leaveTo="opacity-0 translate-y-4 scale-95"
     >
-      <div className="flex size-full flex-col overflow-hidden rounded-[20px] rounded-tr-none bg-neutral-90 shadow-popover xl:h-auto xl:w-1/3">
-        <div className="flex items-center justify-between bg-white px-3 py-2 text-neutral-10">
-          <X className="invisible size-7" />
-          <h6 className="text-xl font-medium">{t('chat')}</h6>
-          <X className="size-7 cursor-pointer text-[#343330]" onClick={onClose} />
+      <div className="flex size-full min-h-0 flex-col overflow-hidden rounded-2xl bg-[#202124] shadow-xl">
+        <div className="flex shrink-0 items-center justify-between p-4 text-white">
+          <h6 className="text-base font-medium">{t('chat')}</h6>
+          <button type="button" onClick={onClose} aria-label={t('close_chat')} className="rounded-full p-1 hover:bg-white/10"><X size={22} /></button>
         </div>
-        <div className="flex flex-1 flex-col bg-neutral-98">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-neutral-98 p-3">
           {messages.map((each) => {
             if (each.chatType === 'img') {
               return (
@@ -127,6 +129,7 @@ export default function ChatInCall({ isShow, participantId, participantAvatarUrl
             );
           })}
 
+          <div ref={messagesEndRef} />
         </div>
         <MessengerInput onSend={handleSendMessage} />
       </div>

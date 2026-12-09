@@ -20,7 +20,7 @@ import SkeletonHeader from '@/layouts/webapp/SkeletonHeader';
 import { useAppDispatch, useAppSelector } from '@/libs/hooks';
 import { useSocket } from '@/libs/hooks/useSocket';
 import {
-  type MessageResponse,
+  type Contact,
   chatApi,
   useGetConversationContactsQuery,
 } from '@/libs/services/modules/chat';
@@ -46,8 +46,8 @@ export const HeaderIconButtonWithBadge = ({
 }) => (
   <div
     className={mergeClassnames(
-      'relative w-fit rounded-[100px] p-2 text-[#343330] hover:bg-neutral-90',
-      open && 'bg-primary-90 text-primary-50 hover:bg-primary-90',
+      'relative flex size-10 items-center justify-center rounded-full bg-[#303134] text-white transition-colors hover:bg-[#45474b]',
+      open && 'bg-primary-60 text-white hover:bg-primary-50',
     )}
     role={onClick ? 'button' : undefined}
     tabIndex={onClick ? 0 : undefined}
@@ -62,7 +62,7 @@ export const HeaderIconButtonWithBadge = ({
   >
     {children}
     {badge > 0 && (
-      <div className="absolute right-0 top-1 flex h-4 w-[18px] items-center justify-center rounded-lg border border-white bg-red-50 px-1 py-[0.5px] text-[10px] font-medium leading-3 text-white">
+      <div className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-white bg-red-50 px-1 text-[10px] font-medium leading-none text-white">
         {badge}
       </div>
     )}
@@ -76,7 +76,7 @@ const Header = () => {
   const currentPathname = usePathname();
   const user = useAppSelector(state => state.auth.userInfo);
 
-  const { data, isLoading, error } = useGetUnseenNotificationCountQuery();
+  const { data } = useGetUnseenNotificationCountQuery(undefined, { refetchOnFocus: true, refetchOnReconnect: true });
   const { data: conversations = [] } = useGetConversationContactsQuery(
     undefined,
     {
@@ -84,7 +84,7 @@ const Header = () => {
     },
   );
   const totalUnread = conversations.reduce(
-    (sum: number, conv: MessageResponse) => sum + (conv.unreadCount || 0),
+    (sum: number, conv: Contact) => sum + (conv.unreadCount || 0),
     0,
   );
   const [fetchParticipantInfo] = useLazyGetUsersByIdQuery();
@@ -92,6 +92,10 @@ const Header = () => {
   const dispatch = useAppDispatch();
 
   const handleNotificationList = (notifications: any) => {
+    if (typeof notifications?.unseenCount !== 'number') {
+      dispatch(notificationApi.util.invalidateTags([{ type: 'Notification', id: 'UNSEEN_COUNT' }]));
+      return;
+    }
     dispatch(
       notificationApi.util.updateQueryData(
         'getNotifications',
@@ -128,6 +132,12 @@ const Header = () => {
   const handleIncomingMessage = useCallback(
     async (msg: Message) => {
       const participantId = `${user.id}` === `${msg.from}` ? msg.to : msg.from;
+      dispatch(
+        chatApi.util.invalidateTags([
+          { type: 'Messages', id: `LIST-${participantId}` },
+          { type: 'Messages', id: 'LIST' },
+        ]),
+      );
       const participant = await fetchParticipantInfo(participantId);
 
       dispatch(
@@ -139,13 +149,6 @@ const Header = () => {
           isMinimized: false,
           unread: 0,
         }),
-      );
-
-      dispatch(
-        chatApi.util.invalidateTags([
-          { type: 'Messages', id: `LIST-${participantId}` },
-          { type: 'Messages', id: 'LIST' },
-        ]),
       );
 
       playReceivedMessageSound(); // 🔊 Play sound on receiving
@@ -198,7 +201,7 @@ const Header = () => {
                   <MobileSearch />
                   <button type="button" className="xl:hidden" onClick={() => router.push('/messages')}>
                     <HeaderIconButtonWithBadge badge={totalUnread} open={currentPathname === '/messages'}>
-                      <MessengerLogo className="text-[28px]" />
+                      <MessengerLogo className="text-[22px]" weight="fill" />
                     </HeaderIconButtonWithBadge>
                   </button>
                   <LocaleSwitcher />
@@ -242,7 +245,7 @@ const Header = () => {
                     <>
                       <Popover.Trigger data-testid="messenger-popover-trigger">
                         <HeaderIconButtonWithBadge badge={totalUnread} open={open}>
-                          <MessengerLogo className="text-[28px]" />
+                          <MessengerLogo className="text-[22px]" weight="fill" />
                         </HeaderIconButtonWithBadge>
                       </Popover.Trigger>
                       <Popover.Panel className="mt-4 w-96 rounded-[20px] border-t border-neutral-90 px-0 py-4 shadow-popover">
@@ -255,7 +258,7 @@ const Header = () => {
                     </>
                   )}
                 </Popover>
-                {!isLoading && !error && <NotificationPopover unreadNotifCount={data ? data.unseenCount : 0} />}
+                <NotificationPopover unreadNotifCount={data?.unseenCount ?? 0} />
                 <div className="ml-2">
                   <AvatarPopover />
                 </div>

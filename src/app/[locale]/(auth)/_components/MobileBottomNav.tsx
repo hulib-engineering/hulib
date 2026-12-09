@@ -107,7 +107,7 @@ const MobileBottomNav = () => {
         <div className="relative">
           <BellIcon size={24} />
           {notifData && notifData.unseenCount > 0 && (
-            <div className="absolute -right-1.5 -top-1.5 flex h-4 w-[18px] items-center justify-center rounded-lg border border-white bg-red-50 px-1 py-[0.5px] text-[10px] font-medium leading-3 text-white">
+            <div className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-white bg-red-50 px-1 text-[10px] font-medium leading-none text-white">
               {notifData.unseenCount}
             </div>
           )}
