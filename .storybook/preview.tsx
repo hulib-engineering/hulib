@@ -2,21 +2,13 @@ import '../src/styles/global.css';
 
 import { SessionProvider } from 'next-auth/react';
 import type { Preview } from '@storybook/react';
-import type { ReactNode } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+
+import messages from '@/locales/en.json';
 
 const mockSession = {
   expires: '9999-12-31T23:59:59.999Z',
 };
-
-const SessionDecorator = ({ children }: { children: ReactNode }) => (
-  <SessionProvider
-    session={mockSession}
-    refetchInterval={0}
-    refetchOnWindowFocus={false}
-  >
-    {children}
-  </SessionProvider>
-);
 
 const preview: Preview = {
   parameters: {
@@ -28,7 +20,13 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [SessionDecorator],
+  decorators: [Story => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <SessionProvider session={mockSession} refetchInterval={0} refetchOnWindowFocus={false}>
+        <Story />
+      </SessionProvider>
+    </NextIntlClientProvider>
+  )],
 };
 
 export default preview;

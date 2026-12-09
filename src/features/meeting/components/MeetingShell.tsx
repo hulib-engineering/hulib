@@ -1,6 +1,5 @@
 'use client';
 
-import { Chat } from '@phosphor-icons/react';
 import type { ICameraVideoTrack, IRemoteAudioTrack, IRemoteVideoTrack } from 'agora-rtc-sdk-ng';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -13,6 +12,7 @@ import { useMeetingSocket } from '../hooks/useMeetingSocket';
 import { useScreenShare } from '../hooks/useScreenShare';
 import { resolveLayoutMode } from '../utils/layout';
 import { ControlBar } from './ControlBar';
+import { MeetingCountdown } from './MeetingCountdown';
 import { DeviceStatusBanner } from './DeviceStatusBanner';
 import { EndCallConfirmModal } from './EndCallConfirmModal';
 import { ParticipantTile } from './ParticipantTile';
@@ -21,9 +21,7 @@ import { RecordingBadge } from './RecordingBadge';
 import { RecordingConsentModal } from './RecordingConsentModal';
 import { ScreenSharePicker } from './ScreenSharePicker';
 import { SessionEndedOverlay } from './SessionEndedOverlay';
-import { HeaderIconButtonWithBadge } from '@/app/[locale]/(auth)/_components/Header';
 import ChatInCall from '@/layouts/reading/ChatInCall';
-import Popover from '@/components/core/popover/Popover';
 import { mergeClassnames } from '@/components/core/private/utils';
 import { pushError, pushSuccess } from '@/components/CustomToastifyContainer';
 
@@ -90,6 +88,8 @@ export function MeetingShell({
   const [isEndCallOpen, setIsEndCallOpen] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const [isLocalReactionShown, setIsLocalReactionShown] = useState(false);
+  const [localReaction, setLocalReaction] = useState<string | null>(null);
+  const [isHandRaised, setIsHandRaised] = useState(false);
   const [sessionEndedReason, setSessionEndedReason] = useState<
     'timeout' | 'peer' | 'manual' | null
   >(null);
@@ -252,11 +252,21 @@ export function MeetingShell({
     [remoteParticipant.id],
   );
 
-  const handleReact = useCallback(() => {
-    meetingSocket.sendReaction();
+  const handleReact = useCallback((emoji: string) => {
+    meetingSocket.sendReaction(emoji);
+    setLocalReaction(emoji);
     setIsLocalReactionShown(true);
-    setTimeout(() => setIsLocalReactionShown(false), 5000);
+    setTimeout(() => {
+      setIsLocalReactionShown(false);
+      setLocalReaction(null);
+    }, 3000);
   }, [meetingSocket]);
+
+  const handleToggleHand = useCallback(() => {
+    const next = !isHandRaised;
+    setIsHandRaised(next);
+    meetingSocket.sendHandRaised(next);
+  }, [isHandRaised, meetingSocket]);
 
   // Hook return objects are new each render — keep latest helpers in a ref so the
   // timeout/peer effects do not reset every paint.
@@ -475,6 +485,12 @@ export function MeetingShell({
           participant={remoteTileParticipant}
           isWaiting={!session.hasParticipantJoined}
         />
+        {(meetingSocket.remoteReaction || meetingSocket.isRemoteHandRaised) && (
+          <div className="absolute bottom-4 left-4 z-20 flex gap-2 rounded-full bg-black/60 p-2 text-3xl" aria-live="polite">
+            {meetingSocket.isRemoteHandRaised && <span title={t('raise_hand')}>✋</span>}
+            {meetingSocket.remoteReaction && <span>{meetingSocket.remoteReaction}</span>}
+          </div>
+        )}
         <ReconnectingOverlay connectionState={session.connectionState} />
         {sessionEndedReason && (
           <SessionEndedOverlay reason={sessionEndedReason} />
@@ -487,7 +503,7 @@ export function MeetingShell({
     <ParticipantTile
       videoRef={localVideoRef}
       participant={localParticipant}
-      isReactionShown={isLocalReactionShown || meetingSocket.isReactionReceived}
+      isReactionShown={false}
       isCompact={isCompact}
     />
   );
@@ -498,67 +514,36 @@ export function MeetingShell({
         // `size-full` is load-bearing: without an explicit width the shell
         // shrink-to-fits to its content, collapsing the room into a narrow
         // phone-shaped card on wide desktop viewports.
-        'mx-0 my-2 flex size-full items-stretch justify-center gap-6 xl:m-6',
+        'fixed inset-0 z-[100] flex h-[100dvh] w-full items-stretch justify-center gap-4 overflow-hidden bg-[#151617] p-2 text-white sm:p-4',
       )}
     >
       <div
         className={mergeClassnames(
           // `min-w-0` lets the card shrink so the rail can sit flush against the
           // right edge instead of pushing into a reserved gutter.
-          'flex size-full min-w-0 flex-col gap-4 rounded-[40px] rounded-tl-none bg-[#FFFFFF] p-4 shadow-popover',
-          'xl:rounded-tl-[40px]',
+          'flex size-full min-w-0 flex-col gap-2 sm:gap-3',
         )}
       >
         {/* Header: recording pill, topic, chat toggle. */}
         <div className="relative flex items-center justify-between">
           <div className="flex-1" />
 
-          <div className="flex items-center gap-4 text-center leading-8 text-primary-60 xl:text-2xl">
+          <div className="flex min-w-0 items-center gap-4 text-center text-sm leading-6 text-white sm:text-base">
             {recording.isRecording && recording.startedAt !== null && (
               <RecordingBadge startedAt={recording.startedAt} />
             )}
-            <h5 className="font-medium">
+            <h5 className="truncate font-medium">
               {`${t('meeting_topic')}: ${storyTitle}`}
             </h5>
           </div>
 
-          <div className="flex flex-1 justify-end">
-            {/* Below `xl` the chat is a popover; at `xl` and up it docks beside the card. */}
-            <Popover position="bottom-end" className="xl:hidden">
-              <Popover.Trigger>
-                <HeaderIconButtonWithBadge badge={unreadCount}>
-                  <Chat className="text-[28px] text-primary-60" />
-                </HeaderIconButtonWithBadge>
-              </Popover.Trigger>
-              <Popover.Panel className="mt-2 h-[612px] w-[301px] rounded-none bg-transparent p-0">
-                {({ close }) => (
-                  <ChatInCall
-                    participantId={chatParticipantId}
-                    participantAvatarUrl={remoteParticipant.avatarUrl}
-                    participantName={remoteParticipant.name}
-                    isShow
-                    onClose={close}
-                    onUnreadCountChange={setUnreadCount}
-                  />
-                )}
-              </Popover.Panel>
-            </Popover>
-
-            <button
-              type="button"
-              aria-label={isChatOpen ? t('close_chat') : t('open_chat')}
-              className="hidden xl:block"
-              onClick={() => setIsChatOpen(open => !open)}
-            >
-              <HeaderIconButtonWithBadge badge={unreadCount} open={isChatOpen}>
-                <Chat className="text-[28px] text-primary-60" />
-              </HeaderIconButtonWithBadge>
-            </button>
-          </div>
+          <div className="flex-1" />
         </div>
 
+        {!sessionEndedReason && <MeetingCountdown endedAt={endedAt} />}
+
         {/* Spotlight stage, or the shared screen in rail mode. */}
-        <div className="relative h-[612px] xl:h-[732px]">
+        <div className="relative min-h-0 flex-1">
           {renderStage()}
 
           <div className="absolute left-1/2 top-4 z-20 -translate-x-1/2">
@@ -572,11 +557,17 @@ export function MeetingShell({
           {!screenShare.isSharing && (
             <div
               className={mergeClassnames(
-                'absolute right-2 top-2 h-[181px] w-[135px] overflow-hidden rounded-3xl border-2 border-white',
-                'xl:w-[297px]',
+                'absolute bottom-3 right-3 h-[min(28%,180px)] w-[min(32%,135px)] overflow-hidden rounded-2xl border border-white/30 shadow-lg',
+                'sm:bottom-4 sm:right-4 sm:w-[200px] xl:w-[240px]',
               )}
             >
               {renderLocalTile(false)}
+              {(isHandRaised || localReaction) && (
+                <div className="absolute bottom-2 right-2 z-20 rounded-full bg-black/60 px-2 text-xl" aria-live="polite">
+                  {isHandRaised && '✋'}
+                  {localReaction}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -593,6 +584,14 @@ export function MeetingShell({
             onEndCall={() => setIsEndCallOpen(true)}
             onShareScreen={screenShare.isSharing ? screenShare.stop : screenShare.openPicker}
             onReact={handleReact}
+            onToggleHand={handleToggleHand}
+            isHandRaised={isHandRaised}
+            onToggleChat={() => setIsChatOpen(open => !open)}
+            isChatOpen={isChatOpen}
+            unreadCount={unreadCount}
+            onSwitchCamera={devices.switchCamera}
+            canSwitchCamera={devices.canSwitchCamera && !screenShare.isSharing}
+            isSwitchingCamera={devices.isSwitchingCamera}
           >
             {screenShare.isPickerOpen && (
               <ScreenSharePicker
@@ -627,16 +626,16 @@ export function MeetingShell({
       )}
 
       {/* Docked chat: a flex sibling that the card shrinks to make room for. */}
-      {isChatOpen && (
+      <div className={mergeClassnames('absolute inset-x-2 bottom-20 top-14 z-40 min-h-0 md:static md:w-[min(360px,38vw)] md:shrink-0', !isChatOpen && 'hidden')}>
         <ChatInCall
           participantId={chatParticipantId}
           participantAvatarUrl={remoteParticipant.avatarUrl}
           participantName={remoteParticipant.name}
-          isShow
+          isShow={isChatOpen}
           onClose={() => setIsChatOpen(false)}
           onUnreadCountChange={setUnreadCount}
         />
-      )}
+      </div>
 
       {SHOW_RECORDING_PROMPT && (
         <RecordingConsentModal

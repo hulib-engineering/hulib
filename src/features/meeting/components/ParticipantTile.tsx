@@ -50,7 +50,7 @@ export function ParticipantTile({
     <div
       className={mergeClassnames(
         'relative flex size-full items-center justify-center overflow-hidden',
-        isLocal ? 'rounded-[32px] bg-neutral-20' : 'rounded-3xl bg-black',
+        isLocal ? 'rounded-2xl bg-[#303134]' : 'rounded-3xl bg-[#252a2b]',
         className,
       )}
     >
@@ -74,10 +74,10 @@ export function ParticipantTile({
       <div className={mergeClassnames('absolute left-2 top-2 flex gap-2 font-medium', TILE_OVERLAY_Z)}>
         <div
           className={mergeClassnames(
-            'rounded-[100px] bg-white backdrop-blur-[15px]',
+            'rounded-full bg-black/50 text-white backdrop-blur-[15px]',
             isLocal
-              ? 'px-2 py-1 text-xs leading-5 text-primary-60 xl:px-4 xl:py-2 xl:text-base'
-              : 'px-2 py-1 text-xs leading-5 text-[#F3C00C] xl:px-4 xl:py-2 xl:text-base',
+              ? 'px-2 py-1 text-xs leading-5'
+              : 'px-2 py-1 text-xs leading-5 sm:text-sm',
           )}
         >
           {isLocal ? t('you') : participant.name}
@@ -91,33 +91,37 @@ export function ParticipantTile({
           TILE_OVERLAY_Z,
         )}
       >
-        <IconButton
-          variant="outline"
-          size="lg"
-          aria-label={isMicOn ? t('toggle_mic') : t('turn_on_mic')}
-          className={mergeClassnames(
-            'bg-white text-primary-60 backdrop-blur-[15px]',
-            isCompact ? 'h-7 p-1.5' : 'h-11 p-2.5',
-          )}
-        >
-          {isMicOn
-            ? <Microphone size={badgeSize} />
-            : <MicrophoneSlash size={badgeSize} />}
-        </IconButton>
+        {!isMicOn && (
+          <IconButton
+            variant="outline"
+            size="lg"
+            aria-label={isMicOn ? t('toggle_mic') : t('turn_on_mic')}
+            className={mergeClassnames(
+              'bg-white text-primary-60 backdrop-blur-[15px]',
+              isCompact ? 'h-7 p-1.5' : 'h-11 p-2.5',
+            )}
+          >
+            {isMicOn
+              ? <Microphone size={badgeSize} />
+              : <MicrophoneSlash size={badgeSize} />}
+          </IconButton>
+        )}
 
-        <IconButton
-          variant="outline"
-          size="lg"
-          aria-label={isCameraOn ? t('toggle_camera') : t('turn_on_camera')}
-          className={mergeClassnames(
-            'bg-white text-primary-60 backdrop-blur-[15px]',
-            isCompact ? 'h-7 p-1.5' : 'h-11 p-2.5',
-          )}
-        >
-          {isCameraOn
-            ? <VideoCamera size={badgeSize} />
-            : <VideoCameraSlash size={badgeSize} />}
-        </IconButton>
+        {!isCameraOn && (
+          <IconButton
+            variant="outline"
+            size="lg"
+            aria-label={isCameraOn ? t('toggle_camera') : t('turn_on_camera')}
+            className={mergeClassnames(
+              'bg-white text-primary-60 backdrop-blur-[15px]',
+              isCompact ? 'h-7 p-1.5' : 'h-11 p-2.5',
+            )}
+          >
+            {isCameraOn
+              ? <VideoCamera size={badgeSize} />
+              : <VideoCameraSlash size={badgeSize} />}
+          </IconButton>
+        )}
       </div>
 
       {!isCameraOn && (
@@ -125,7 +129,7 @@ export function ParticipantTile({
           <Avatar
             imageUrl={participant.avatarUrl}
             name={participant.name}
-            className={mergeClassnames(isLocal && !isCompact ? 'size-40' : 'size-16')}
+            className={mergeClassnames(isLocal && !isCompact ? 'size-14 sm:size-20' : 'size-16 sm:size-20')}
           />
           {isWaiting && (
             <h6 className="text-center text-xl font-medium text-white">
