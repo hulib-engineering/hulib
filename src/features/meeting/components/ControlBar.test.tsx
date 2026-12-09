@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import { ControlBar } from './ControlBar';
@@ -9,9 +9,13 @@ jest.mock('@phosphor-icons/react', () => ({
   VideoCameraSlash: () => <span data-testid="camera-off" />,
   Microphone: () => <span data-testid="mic-on" />,
   MicrophoneSlash: () => <span data-testid="mic-off" />,
-  PhoneSlash: () => null,
-  Screencast: () => null,
+  Phone: () => null,
+  ArrowUp: () => null,
   Heart: () => null,
+  Hand: () => null,
+  Smiley: () => null,
+  CameraRotate: () => null,
+  ChatCircleText: () => null,
 }));
 
 const callbacks = {
@@ -32,4 +36,19 @@ it('shows camera and microphone icons matching their current state', () => {
 
   expect(screen.getByTestId('camera-off')).toBeInTheDocument();
   expect(screen.getByTestId('mic-off')).toBeInTheDocument();
+});
+
+it('sends a selected reaction and toggles the raised hand', () => {
+  const toggleHand = jest.fn();
+  render(<ControlBar {...callbacks} onToggleHand={toggleHand} isReady isMicOn isCameraOn isSharingScreen={false} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'send_reaction' }));
+  fireEvent.click(screen.getByRole('button', { name: '👍' }));
+
+  expect(callbacks.onReact).toHaveBeenCalledWith('👍');
+  expect(screen.queryByRole('button', { name: '👍' })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'raise_hand' }));
+
+  expect(toggleHand).toHaveBeenCalledTimes(1);
 });

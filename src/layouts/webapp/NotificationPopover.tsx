@@ -121,7 +121,7 @@ export default function NotificationPopover({
                   open={open}
                   onClick={() => handleTriggerClick(open ?? false)}
                 >
-                  <Bell className="text-[28px]" />
+                  <Bell className="text-[22px]" weight="fill" />
                 </HeaderIconButtonWithBadge>
               </Popover.Trigger>
               <Popover.Panel className="flex max-h-[80vh] w-[480px] flex-col gap-1 overflow-y-auto px-0 py-4">

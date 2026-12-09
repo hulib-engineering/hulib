@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { StorybookConfig } from '@storybook/nextjs';
 import webpack from 'webpack';
 
@@ -33,6 +34,16 @@ const config: StorybookConfig = {
     disableTelemetry: true,
   },
   webpackFinal: async (config) => {
+    config.resolve = config.resolve ?? {};
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      // Resolve the wrapper by filename: Storybook 7 does not export this subpath.
+      '@storybook/nextjs/dist/images/next-image$': path.resolve(
+        require.resolve('@storybook/nextjs/package.json'),
+        '../dist/images/next-image.js',
+      ),
+      'next/image': require.resolve('./next-image.ts'),
+    };
     config.plugins?.push(
       new webpack.DefinePlugin({
         'process.env.NEXT_PUBLIC_REACT_APP_BACKEND_VERSION': JSON.stringify(process.env.NEXT_PUBLIC_REACT_APP_BACKEND_VERSION),
